@@ -80,6 +80,10 @@ func (this *Asaas) CustomerUpdate(customer *Customer) (*Response, error) {
 		return nil, errors.New(this.getMessage("Asaas.ValidationError"))
 	}
 
+	if len(customer.Id) == 0 {
+		return nil, errors.New("Customer ID is required")
+	}
+
 	return this.post(customer, fmt.Sprintf("customers/%v", customer.Id), nil)
 }
 
