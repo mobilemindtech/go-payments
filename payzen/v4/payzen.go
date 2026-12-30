@@ -13,6 +13,7 @@ import (
 
 	"github.com/beego/beego/v2/core/validation"
 	"github.com/beego/i18n"
+	"github.com/mobilemindtech/go-payments/support"
 	"github.com/mobilemindtech/go-utils/beego/validator"
 )
 
@@ -383,9 +384,18 @@ func (this *PayZen) request(requestData interface{}, action string, result inter
 			return info, errors.New(fmt.Sprintf("request - Unmarshal Response: %v", err.Error()))
 		}
 
+		// A PayZen responde 200 mesmo quando recusa a requisição
+		var envelope struct {
+			Status string `json:"status"`
+		}
+		if json.Unmarshal(response, &envelope) == nil && envelope.Status == "ERROR" {
+			support.LogGatewayFailure("PayZen", "POST", url, resp.StatusCode, info["Request"], string(response))
+		}
+
 		return info, nil
 
 	default:
+		support.LogGatewayFailure("PayZen", "POST", url, resp.StatusCode, info["Request"], string(response))
 		return info, errors.New(fmt.Sprintf("PayZen API error - Code %v, Status: %v", resp.StatusCode, resp.Status))
 	}
 }

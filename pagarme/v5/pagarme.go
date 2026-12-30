@@ -12,6 +12,7 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/mobilemindtech/go-payments/support"
 	"github.com/mobilemindtech/go-utils/v2/either"
 
 	"github.com/beego/i18n"
@@ -222,6 +223,8 @@ func (this *Pagarme) request(
 		return either.Right[error, *Response](response)
 
 	default:
+
+		support.LogGatewayFailure("Pagarme", method, apiUrl, res.StatusCode, response.RawRequest, response.RawResponse)
 
 		err = json.Unmarshal(body, response.Error)
 		if err != nil {

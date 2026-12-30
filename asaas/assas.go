@@ -9,6 +9,7 @@ import (
 	"github.com/beego/beego/v2/core/validation"
 	"github.com/beego/i18n"
 	"github.com/mobilemindtech/go-payments/api"
+	"github.com/mobilemindtech/go-payments/support"
 	"github.com/mobilemindtech/go-utils/beego/validator"
 	"github.com/mobilemindtech/go-utils/validator/cnpj"
 	"github.com/mobilemindtech/go-utils/validator/cpf"
@@ -1069,6 +1070,10 @@ func (this *Asaas) request(
 		logs.Debug("****************** Asaas Response ", res.StatusCode, " ******************")
 		logs.Debug(result.Response)
 		logs.Debug("****************** Asaas Response ******************")
+	}
+
+	if res.StatusCode != 200 {
+		support.LogGatewayFailure("Asaas", method, apiUrl, res.StatusCode, result.Request, result.Response)
 	}
 
 	if res.StatusCode == 200 || res.StatusCode == 400 {

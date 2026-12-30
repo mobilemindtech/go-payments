@@ -11,6 +11,7 @@ import (
 
 	_ "github.com/beego/beego/v2/core/validation"
 	"github.com/beego/i18n"
+	"github.com/mobilemindtech/go-payments/support"
 	"github.com/mobilemindtech/go-payments/api"
 	"github.com/mobilemindtech/go-utils/beego/validator"
 )
@@ -183,6 +184,10 @@ func (this *PicPay) request(data interface{}, action string) (*PicPayResult, err
 		log.Println("****************** PicPay Response ******************")
 		log.Println(result.Response)
 		log.Println("****************** PicPay Response ******************")
+	}
+
+	if res.StatusCode != 200 {
+		support.LogGatewayFailure("PicPay", method, apiUrl, res.StatusCode, result.Request, result.Response)
 	}
 
 	transaction := new(PicPayTransaction)
